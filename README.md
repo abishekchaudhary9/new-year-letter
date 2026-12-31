@@ -1,6 +1,13 @@
-# Midnight Seal — A New Year's Letter Wisher
+# New Year Letter — Wax-Sealed Wish for 2027
 
-Write a wax-sealed New Year's letter they can't open until midnight. Works on desktop and mobile, adapts cleanly to every screen size, and needs **zero backend or database**—every sealed letter lives privately inside its own shareable link.
+## 🔗 Live App Link (Share Anywhere, Works 24/7)
+**[https://abishekchaudhary9.github.io/new-year-letter/](https://abishekchaudhary9.github.io/new-year-letter/)**
+
+Open the link above on any phone or computer → write your letter → tap **Seal it** → share the generated link or QR code!
+
+---
+
+Write a warm, wax-sealed New Year's letter they can open anytime. Works on desktop and mobile, adapts cleanly to every screen size, and needs **zero backend or database**—every sealed letter lives privately inside its own shareable link.
 
 ## Features
 - **Deckle-edged vintage letter composer** with ruled paper lines, warm handwriting (`Caveat`), and editorial italic serif (`Cormorant Garamond`).
