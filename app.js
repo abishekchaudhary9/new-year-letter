@@ -14,6 +14,7 @@
     hudHomeBtn: $('#hud-home-btn'),
     hudStatusText: $('#hud-status-text'),
     hudClock: $('#hud-clock'),
+    soundToggle: $('#sound-toggle'),
 
     viewComposer: $('#view-composer'),
     viewShare: $('#view-share'),
@@ -92,6 +93,7 @@
     mood: '',
     photoDataUrl: '',
     photoCaption: '',
+    soundOn: true,
     activePayload: null,
     activeShareUrl: '',
     isOpened: false,
@@ -126,6 +128,81 @@
   function targetYear() {
     const now = new Date();
     return now.getMonth() >= 10 ? now.getFullYear() + 1 : now.getFullYear();
+  }
+
+  // ---------------- Delicate Unwrap Sound Engine (Web Audio) ----------------
+  let audioCtx = null;
+  function getAudioCtx() {
+    if (!state.soundOn) return null;
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      audioCtx = new AC();
+    }
+    if (audioCtx.state === 'suspended') {
+      audioCtx.resume().catch(() => {});
+    }
+    return audioCtx;
+  }
+
+  function playHoldShimmer() {
+    const ctx = getAudioCtx();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(220, now);
+    osc.frequency.exponentialRampToValueAtTime(392, now + 0.8);
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(0.045, now + 0.25);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.85);
+    osc.connect(gain).connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.88);
+  }
+
+  function playUnwrapSound() {
+    const ctx = getAudioCtx();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+
+    // 1. Soft wax snap & paper slide rustle
+    const len = Math.floor(ctx.sampleRate * 0.22);
+    const buffer = ctx.createBuffer(1, len, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < len; i++) {
+      const env = Math.sin((i / len) * Math.PI) * Math.pow(1 - i / len, 0.9);
+      data[i] = (Math.random() * 2 - 1) * env;
+    }
+    const noise = ctx.createBufferSource();
+    noise.buffer = buffer;
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(1600, now);
+    filter.frequency.exponentialRampToValueAtTime(750, now + 0.22);
+    filter.Q.value = 1.2;
+    const nGain = ctx.createGain();
+    nGain.gain.setValueAtTime(0.16, now);
+    nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+    noise.connect(filter).connect(nGain).connect(ctx.destination);
+    noise.start(now);
+
+    // 2. Warm delicate sparkle chord (gentle bell shimmer)
+    const notes = [523.25, 659.25, 783.99, 1046.5];
+    notes.forEach((freq, i) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      const t = now + i * 0.09;
+      osc.frequency.setValueAtTime(freq, t);
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.linearRampToValueAtTime(0.09, t + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.0008, t + 1.45);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + 1.5);
+    });
   }
 
   // ---------------- Toast Notification ----------------
@@ -462,6 +539,7 @@
     holdStart = performance.now();
     els.recipientEnvelope.classList.add('is-holding');
     els.sealWhisper.textContent = 'keep holding…';
+    playHoldShimmer();
 
     const step = (now) => {
       const p = (now - holdStart) / HOLD_DURATION_MS;
@@ -518,7 +596,8 @@
     els.breakSealBtn.hidden = true;
     els.sealWhisper.textContent = '';
 
-    // Immediate fireworks eruption right at the wax seal on the exact frame it breaks!
+    // Instant wax snap + gentle shimmer + fireworks!
+    playUnwrapSound();
     const sealRect = els.recipientEnvelope.getBoundingClientRect();
     const originX = sealRect.left + sealRect.width * 0.5;
     const originY = sealRect.top + sealRect.height * 0.52;
@@ -1036,6 +1115,15 @@
     updateHudClock();
     setInterval(updateHudClock, 10000);
 
+    // Sound mute toggle
+    if (els.soundToggle) {
+      els.soundToggle.addEventListener('click', () => {
+        state.soundOn = !state.soundOn;
+        els.soundToggle.setAttribute('aria-pressed', String(state.soundOn));
+        showToast(state.soundOn ? 'Unwrap sound on' : 'Sound muted');
+      });
+    }
+
     // Live writing prompt spark button
     els.promptSparkBtn.addEventListener('click', () => {
       const prompt = WRITING_PROMPTS[state.promptIdx % WRITING_PROMPTS.length];
@@ -1180,9 +1268,13 @@
       goToComposer(replyTo);
     });
 
-    // Press & hold BOTH envelope wax seal and button!
+    // Press & hold BOTH envelope wax seal and button (suppress mobile context menu!)
     [els.recipientEnvelope, els.breakSealBtn].forEach((target) => {
-      target.addEventListener('pointerdown', startHold);
+      target.addEventListener('contextmenu', (e) => e.preventDefault());
+      target.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        startHold(e);
+      });
       target.addEventListener('pointerup', () => cancelHold(true));
       target.addEventListener('pointerleave', () => cancelHold(false));
       target.addEventListener('pointercancel', () => cancelHold(false));
