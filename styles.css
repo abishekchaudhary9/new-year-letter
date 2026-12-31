@@ -81,6 +81,9 @@ body.theme-emerald {
   --ribbon-sheen: #bfa373;
 }
 
+/* Guarantee HTML hidden attribute ALWAYS wins over display:flex / display:grid */
+[hidden] { display: none !important; }
+
 /* Reset */
 *, *::before, *::after { box-sizing: border-box; }
 html, body {
@@ -317,6 +320,7 @@ body.is-final-minute .lamp-halo {
   width: 100%;
   max-width: 1120px;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
   animation: viewFadeIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
@@ -1218,11 +1222,25 @@ body.is-final-minute .lamp-halo {
   .view-share {
     min-height: calc(100dvh - 100px);
   }
-  .paper-shell {
-    transform: rotate(-0.4deg);
+  .paper-shell,
+  .paper-shell-opened {
+    width: 100%;
+    max-width: 100%;
+    transform: rotate(0deg);
   }
   .letter-paper {
     padding: 22px 18px 22px;
+  }
+  .opened-letter-wrap {
+    width: 100%;
+    padding: 0 2px;
+  }
+  .opened-message {
+    font-size: clamp(1.38rem, 5.4vw, 1.7rem);
+    line-height: 1.48;
+  }
+  .scratch-ps-text {
+    font-size: 1.25rem;
   }
   .field-row-split {
     grid-template-columns: 1fr;
@@ -1262,6 +1280,17 @@ body.is-final-minute .lamp-halo {
   .copy-btn {
     width: 100%;
   }
+}
+
+@media (max-width: 600px) {
+  .opened-letter-wrap {
+    animation-name: letterRevealMobile;
+  }
+}
+
+@keyframes letterRevealMobile {
+  from { opacity: 0; transform: translateY(28px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
 /* Reduced motion accessibility */
