@@ -971,7 +971,9 @@
     resize();
     window.addEventListener('resize', resize);
 
-    for (let i = 0; i < 34; i++) {
+    const isMobile = window.innerWidth <= 768;
+    const moteCount = isMobile ? 14 : 34;
+    for (let i = 0; i < moteCount; i++) {
       motes.push({
         x: Math.random() * w,
         y: Math.random() * h,
@@ -983,6 +985,10 @@
     }
 
     function loop() {
+      if (document.hidden) {
+        requestAnimationFrame(loop);
+        return;
+      }
       ctx.clearRect(0, 0, w, h);
       for (const m of motes) {
         m.x += m.vx;
@@ -1290,6 +1296,32 @@
 
     els.saveKeepsakeBtn.addEventListener('click', downloadKeepsakeCard);
     els.replayFireworksBtn.addEventListener('click', () => launchFireworkBurst(5));
+
+    // Fun One-Tap Wish Reaction Shower
+    $$('.reaction-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const emoji = btn.dataset.emoji || '✨';
+        const rect = btn.getBoundingClientRect();
+        const originX = rect.left + rect.width / 2;
+        const originY = rect.top;
+        for (let i = 0; i < 7; i++) {
+          const el = document.createElement('span');
+          el.className = 'floating-emoji';
+          el.textContent = emoji;
+          el.style.left = `${originX + (Math.random() - 0.5) * 34}px`;
+          el.style.top = `${originY}px`;
+          el.style.setProperty('--dx-a', `${(Math.random() - 0.5) * 40}px`);
+          el.style.setProperty('--dx-b', `${(Math.random() - 0.5) * 140}px`);
+          el.style.setProperty('--rot-a', `${(Math.random() - 0.5) * 24}deg`);
+          el.style.setProperty('--rot-b', `${(Math.random() - 0.5) * 40}deg`);
+          el.style.animationDelay = `${i * 55}ms`;
+          document.body.appendChild(el);
+          setTimeout(() => el.remove(), 1850);
+        }
+        launchFireworkBurst(1, { x: originX, y: Math.max(120, originY - 80), immediate: false });
+        showToast(`${emoji} Sent a spark!`);
+      });
+    });
 
     window.addEventListener('hashchange', routeFromHash);
   }

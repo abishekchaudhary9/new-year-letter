@@ -1629,3 +1629,115 @@ body.is-final-minute .lamp-halo {
 .seal-cta-open {
   touch-action: none;
 }
+
+/* =====================================================================
+   PROMINENT KEEPSAKE BUTTON, FUN REACTIONS & MOBILE PERFORMANCE BOOST
+   ===================================================================== */
+
+.opened-actions .action-keepsake-prominent {
+  background: linear-gradient(180deg, var(--wax-light) 0%, var(--wax-main) 45%, var(--wax-dark) 100%) !important;
+  color: #fffaf2 !important;
+  border: 1px solid rgba(255, 224, 200, 0.45) !important;
+  font-weight: 600;
+  font-size: 0.96rem;
+  padding: 13px 20px;
+  border-radius: 12px;
+  box-shadow: 0 8px 20px rgba(120, 22, 16, 0.34), inset 0 1px 0 rgba(255, 240, 225, 0.35);
+  letter-spacing: 0.01em;
+}
+.opened-actions .action-keepsake-prominent:hover {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
+
+/* Fun One-Tap Reaction Strip */
+.reaction-strip {
+  margin: 14px 0 16px;
+  padding-top: 12px;
+  border-top: 1px dashed rgba(118, 97, 68, 0.22);
+}
+
+.reaction-label {
+  display: block;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 0.96rem;
+  color: var(--ink-muted);
+  margin-bottom: 8px;
+}
+
+.reaction-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.reaction-btn {
+  appearance: none;
+  border: 1px solid rgba(98, 74, 46, 0.24);
+  background: rgba(255, 250, 240, 0.8);
+  color: #3a2d20;
+  font-family: var(--font-ui);
+  font-size: 0.8rem;
+  font-weight: 500;
+  padding: 7px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: transform 0.14s ease, background 0.18s ease, border-color 0.18s ease;
+}
+.reaction-btn:hover {
+  background: #fff9ee;
+  border-color: var(--wax-main);
+  transform: translateY(-1px);
+}
+.reaction-btn:active { transform: scale(0.93); }
+
+/* Floating Emoji Spark Shower */
+.floating-emoji {
+  position: fixed;
+  z-index: 50;
+  pointer-events: none;
+  font-size: 1.9rem;
+  will-change: transform, opacity;
+  animation: floatUpSpark 1.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes floatUpSpark {
+  0% { transform: translate3d(0, 0, 0) scale(0.6) rotate(0deg); opacity: 0; }
+  14% { opacity: 1; transform: translate3d(var(--dx-a, 0px), -24px, 0) scale(1.12) rotate(var(--rot-a, -8deg)); }
+  100% { transform: translate3d(var(--dx-b, 0px), -190px, 0) scale(0.95) rotate(var(--rot-b, 14deg)); opacity: 0; }
+}
+
+/* Mobile GPU Performance Optimization:
+   Replace heavy live feTurbulence SVG filters with crisp fast CSS paper edges */
+@media (max-width: 768px) {
+  .paper-deckle-bg {
+    filter: none !important;
+    border: 1px solid rgba(138, 108, 68, 0.22);
+    box-shadow:
+      0 14px 32px rgba(0, 0, 0, 0.52),
+      inset 0 0 18px rgba(154, 118, 72, 0.12);
+    border-radius: 6px;
+  }
+  .paper-deckle-bg::after {
+    filter: none !important;
+    opacity: 0;
+  }
+  .paper-shell,
+  .envelope {
+    filter: none !important;
+  }
+  .envelope {
+    box-shadow: 0 18px 34px rgba(0, 0, 0, 0.58);
+  }
+  .wax-seal-svg g[filter] {
+    filter: none !important;
+  }
+  .lamp-halo {
+    animation: none !important;
+    opacity: 0.9;
+  }
+  .hud-icon-btn {
+    backdrop-filter: none !important;
+  }
+}

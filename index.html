@@ -23,7 +23,7 @@
   <!-- Minimal inline favicon: crimson wax seal -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='28' fill='%23b52822'/%3E%3Ccircle cx='32' cy='32' r='21' fill='none' stroke='%23e8897e' stroke-width='2' opacity='0.5'/%3E%3Cpath d='M32 18v15l9 6' fill='none' stroke='%23fbe9d7' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E" />
 
-  <link rel="stylesheet" href="styles.css?v=3" />
+  <link rel="stylesheet" href="styles.css?v=4" />
 </head>
 <body class="theme-crimson" data-view="composer">
   <!-- SVG Filters for authentic deckle paper edges & wax organic silhouette -->
@@ -357,16 +357,26 @@
               <button id="reveal-ps-btn" class="scratch-skip-btn" type="button">Tap to reveal instantly</button>
             </div>
 
+            <div class="reaction-strip" aria-label="React to this letter">
+              <span class="reaction-label">Send a spark back:</span>
+              <div class="reaction-buttons">
+                <button type="button" class="reaction-btn" data-emoji="🥂">🥂 Cheers</button>
+                <button type="button" class="reaction-btn" data-emoji="❤️">❤️ Loved it</button>
+                <button type="button" class="reaction-btn" data-emoji="✨">✨ Made my day</button>
+                <button type="button" class="reaction-btn" data-emoji="🎆">🎆 2027!</button>
+              </div>
+            </div>
+
             <div class="opened-actions">
-              <button id="save-keepsake-btn" class="action-btn action-primary" type="button">
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
-                Save keepsake card
+              <button id="save-keepsake-btn" class="action-btn action-primary action-keepsake-prominent" type="button">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                Save Keepsake Card (PNG)
               </button>
               <button id="replay-fireworks-btn" class="action-btn" type="button">
-                Spark fireworks
+                🎆 Spark fireworks
               </button>
               <button id="reply-letter-btn" class="action-btn" type="button">
-                Write a letter back
+                ✉️ Write a letter back
               </button>
             </div>
           </article>
@@ -381,6 +391,6 @@
 
   <!-- Minimal QR Encoder (self-contained, zero external deps) -->
   <script src="qr.js"></script>
-  <script src="app.js?v=3"></script>
+  <script src="app.js?v=4"></script>
 </body>
 </html>
