@@ -579,7 +579,7 @@
     els.recipientLayout.hidden = false;
     els.openedLetterWrap.hidden = true;
     els.breakSealBtn.hidden = false;
-    els.sealWhisper.textContent = 'press & hold the wax seal to open';
+    els.sealWhisper.textContent = 'tap the wax seal to open';
     els.recipientEnvelope.classList.remove('is-opening', 'is-holding');
     els.recipientEnvelope.classList.add('is-ready-to-open');
     setHoldProgress(0);
@@ -1274,16 +1274,13 @@
       goToComposer(replyTo);
     });
 
-    // Press & hold BOTH envelope wax seal and button (suppress mobile context menu!)
+    // Single-tap open on BOTH envelope wax seal and button (zero long-press menu ever!)
     [els.recipientEnvelope, els.breakSealBtn].forEach((target) => {
       target.addEventListener('contextmenu', (e) => e.preventDefault());
-      target.addEventListener('pointerdown', (e) => {
+      target.addEventListener('click', (e) => {
         e.preventDefault();
-        startHold(e);
+        openEnvelope();
       });
-      target.addEventListener('pointerup', () => cancelHold(true));
-      target.addEventListener('pointerleave', () => cancelHold(false));
-      target.addEventListener('pointercancel', () => cancelHold(false));
     });
 
     // Keyboard accessibility for envelope
