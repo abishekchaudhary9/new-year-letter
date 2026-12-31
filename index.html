@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0d1110" />
+  <title>New Year Letter — A wax-sealed wish for 2027</title>
+  <meta name="description" content="Write a warm, wax-sealed New Year's letter they can open anytime. Share a private link that works on web and mobile with a keepsake card." />
+
+  <!-- Open Graph / Social Sharing -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="A New Year's letter for you" />
+  <meta property="og:description" content="Someone wrote you a wax-sealed New Year's letter. Tap the wax seal to open it whenever you're ready." />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="A New Year's letter for you" />
+  <meta name="twitter:description" content="Someone wrote you a wax-sealed New Year's letter. Tap the wax seal to open it whenever you're ready." />
+
+  <!-- Fonts: Refined italic serif + warm natural handwriting -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- Minimal inline favicon: crimson wax seal -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='28' fill='%23b52822'/%3E%3Ccircle cx='32' cy='32' r='21' fill='none' stroke='%23e8897e' stroke-width='2' opacity='0.5'/%3E%3Cpath d='M32 18v15l9 6' fill='none' stroke='%23fbe9d7' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E" />
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="theme-crimson" data-view="composer">
+  <!-- SVG Filters for authentic deckle paper edges & wax organic silhouette -->
+  <svg width="0" height="0" class="svg-defs" aria-hidden="true">
+    <defs>
+      <filter id="deckle-edge" x="-4%" y="-4%" width="108%" height="108%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="4" seed="7" result="noise" />
+        <feDisplacementMap in="SourceGraphic" in2="noise" scale="5.5" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+      <filter id="paper-grain" x="0%" y="0%" width="100%" height="100%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.72" numOctaves="3" stitchTiles="stitch" result="grain" />
+        <feColorMatrix type="saturate" values="0" />
+        <feComponentTransfer>
+          <feFuncA type="linear" slope="0.045" />
+        </feComponentTransfer>
+      </filter>
+      <filter id="wax-edge" x="-15%" y="-15%" width="130%" height="130%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="3" seed="12" result="waxNoise" />
+        <feDisplacementMap in="SourceGraphic" in2="waxNoise" scale="4" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+    </defs>
+  </svg>
+
+  <!-- Atmospheric Dark Wood Desk & Ambient Lighting -->
+  <div class="desk-bg" aria-hidden="true">
+    <div class="wood-grain"></div>
+    <div class="wood-planks"></div>
+    <div class="desk-vignette"></div>
+    <div class="lamp-halo"></div>
+    <div class="lamp-sconce">
+      <div class="lamp-rim"></div>
+      <div class="lamp-bulb"></div>
+    </div>
+    <canvas id="ambient-canvas" class="ambient-canvas"></canvas>
+  </div>
+  <canvas id="fireworks-canvas" class="fireworks-canvas" aria-hidden="true"></canvas>
+
+  <!-- Top Minimal Header HUD -->
+  <header class="hud-bar" role="banner">
+    <button id="hud-home-btn" class="hud-left hud-btn" type="button" aria-label="Write a new letter">
+      <span id="hud-status-text">write a letter</span>
+    </button>
+
+    <div class="hud-right">
+      <time id="hud-clock" class="hud-clock" aria-live="off">Thu 31 Dec 11:59 PM</time>
+    </div>
+  </header>
+
+  <!-- Main Stage -->
+  <main class="stage">
+
+    <!-- ==================== VIEW 1: COMPOSER ==================== -->
+    <section id="view-composer" class="view view-composer is-active" aria-label="Write a New Year letter">
+      <div class="paper-shell">
+        <div class="paper-deckle-bg" aria-hidden="true"></div>
+        <form id="letter-form" class="letter-paper" novalidate autocomplete="off">
+          <h1 class="paper-heading">Write a New Year’s letter to open anytime</h1>
+
+          <div class="field-row field-row-split">
+            <label class="ruled-field">
+              <span class="field-label">To</span>
+              <input
+                id="input-to"
+                name="to"
+                type="text"
+                maxlength="40"
+                placeholder="Claire"
+                required
+                aria-required="true"
+              />
+            </label>
+
+            <label class="ruled-field field-optional">
+              <span class="field-label">From <em class="optional-tag">(optional)</em></span>
+              <input
+                id="input-from"
+                name="from"
+                type="text"
+                maxlength="40"
+                placeholder="Your name"
+              />
+            </label>
+          </div>
+
+          <label class="ruled-field ruled-field-body">
+            <span class="field-label-row">
+              <span class="field-label">Your letter</span>
+              <button id="prompt-spark-btn" class="spark-prompt-btn" type="button" title="Insert a writing prompt">Need a spark? ✦</button>
+            </span>
+            <textarea
+              id="input-message"
+              name="message"
+              rows="4"
+              maxlength="1200"
+              placeholder="you're my first wish of 2027..."
+              required
+              aria-required="true"
+            ></textarea>
+          </label>
+
+          <!-- Optional Secret Scratch-Off P.S. Line -->
+          <label class="ruled-field field-ps">
+            <span class="field-label">Secret P.S. <em class="optional-tag">(hidden under gold scratch foil)</em></span>
+            <input
+              id="input-ps"
+              name="ps"
+              type="text"
+              maxlength="120"
+              placeholder="P.S. Coffee is on me on Jan 1"
+            />
+          </label>
+
+          <!-- Optional Mood / Vibe Tag Picker -->
+          <div class="mood-picker-row">
+            <span class="field-label">Card vibe <em class="optional-tag">(optional)</em></span>
+            <div class="mood-chips" role="radiogroup" aria-label="Letter vibe tag">
+              <button type="button" class="mood-chip" data-mood="" role="radio" aria-checked="true">None</button>
+              <button type="button" class="mood-chip" data-mood="Grateful for you" role="radio" aria-checked="false">Grateful for you</button>
+              <button type="button" class="mood-chip" data-mood="Best memory of 2026" role="radio" aria-checked="false">Best memory of 2026</button>
+              <button type="button" class="mood-chip" data-mood="Here’s to 2027" role="radio" aria-checked="false">Here’s to 2027</button>
+              <button type="button" class="mood-chip" data-mood="You matter" role="radio" aria-checked="false">You matter</button>
+              <button type="button" class="mood-chip" data-mood="New adventures" role="radio" aria-checked="false">New adventures</button>
+            </div>
+          </div>
+
+          <!-- Optional Polaroid Photo Attachment -->
+          <div class="polaroid-composer-row">
+            <label class="polaroid-upload-btn" for="input-photo">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+              <span id="photo-btn-label">Attach a Polaroid photo (optional)</span>
+              <input id="input-photo" type="file" accept="image/*" hidden />
+            </label>
+            <div id="composer-photo-preview" class="composer-photo-preview" hidden>
+              <img id="composer-photo-img" alt="Attached polaroid preview" />
+              <input id="input-photo-caption" type="text" maxlength="42" placeholder="Tiny caption…" aria-label="Photo caption" />
+              <button id="remove-photo-btn" type="button" class="remove-photo-btn" aria-label="Remove attached photo">×</button>
+            </div>
+          </div>
+
+          <div class="paper-meta-row">
+            <button id="toggle-options-btn" class="subtle-link-btn" type="button" aria-expanded="false" aria-controls="composer-options">
+              <span class="options-dot"></span>
+              <span id="options-summary">Crimson seal · Clock stamp</span>
+              <svg class="chevron" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 6l4 4 4-4"></path>
+              </svg>
+            </button>
+            <span id="char-count" class="char-count">0 / 1200</span>
+          </div>
+
+          <!-- Expandable Customization Tray -->
+          <div id="composer-options" class="composer-options" hidden>
+            <div class="option-group">
+              <span class="option-title">Wax &amp; ribbon</span>
+              <div class="swatch-row" role="radiogroup" aria-label="Wax seal color">
+                <button type="button" class="swatch is-selected" data-theme="crimson" aria-checked="true" role="radio" title="Classic Crimson & Sage">
+                  <span class="swatch-wax" style="--sw-wax:#b52922;--sw-rib:#2f6c66"></span>
+                  <span>Crimson</span>
+                </button>
+                <button type="button" class="swatch" data-theme="gold" aria-checked="false" role="radio" title="Midnight Gold & Navy">
+                  <span class="swatch-wax" style="--sw-wax:#c6922c;--sw-rib:#263c5e"></span>
+                  <span>Gold</span>
+                </button>
+                <button type="button" class="swatch" data-theme="rose" aria-checked="false" role="radio" title="Dusty Rose & Plum">
+                  <span class="swatch-wax" style="--sw-wax:#a6465b;--sw-rib:#6c4f5f"></span>
+                  <span>Rose</span>
+                </button>
+                <button type="button" class="swatch" data-theme="emerald" aria-checked="false" role="radio" title="Deep Emerald & Ivory">
+                  <span class="swatch-wax" style="--sw-wax:#1e5d4e;--sw-rib:#8c744c"></span>
+                  <span>Emerald</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="option-group">
+              <span class="option-title">Seal stamp</span>
+              <div class="emblem-row" role="radiogroup" aria-label="Wax seal emblem">
+                <button type="button" class="emblem-btn is-selected" data-emblem="clock" role="radio" aria-checked="true" title="Midnight Clock">Clock</button>
+                <button type="button" class="emblem-btn" data-emblem="star" role="radio" aria-checked="false" title="North Star">Star</button>
+                <button type="button" class="emblem-btn" data-emblem="heart" role="radio" aria-checked="false" title="Heart">Heart</button>
+                <button type="button" class="emblem-btn" data-emblem="spark" role="radio" aria-checked="false" title="Sparkle">Spark</button>
+                <button type="button" class="emblem-btn" data-emblem="initial" role="radio" aria-checked="false" title="Your Initial">Initial</button>
+              </div>
+            </div>
+          </div>
+
+          <p id="form-error" class="form-error" role="alert" aria-live="polite"></p>
+
+          <button id="seal-submit-btn" class="seal-cta" type="submit">
+            <span class="seal-cta-shine" aria-hidden="true"></span>
+            <span class="seal-cta-text">Seal it</span>
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: SEALING CEREMONY & SHARE ==================== -->
+    <section id="view-share" class="view view-share" aria-label="Share your sealed letter" hidden>
+      <div class="sealed-layout">
+        <!-- Left: Living 3D Envelope Preview -->
+        <div class="envelope-stage">
+          <div class="envelope-tilt" data-tilt>
+            <div class="envelope is-sealed" id="share-envelope">
+              <div class="envelope-back"></div>
+              <div class="envelope-ribbon"></div>
+              <div class="envelope-botanicals" aria-hidden="true"></div>
+              <div class="envelope-flap-top"></div>
+              <div class="envelope-wax-seal" data-emblem-slot></div>
+            </div>
+          </div>
+          <p class="envelope-caption">Sealed for <span id="share-to-name">Claire</span></p>
+        </div>
+
+        <!-- Right: Share Link & Actions -->
+        <div class="share-panel">
+          <p class="eyebrow">sealed &amp; ready</p>
+          <h2 class="share-heading">Your letter for <span id="share-to-heading" class="script-accent">Claire</span> is sealed.</h2>
+          <p class="share-sub" id="share-unlock-desc">They can break the wax seal and read it whenever they’re ready.</p>
+
+          <div class="link-box">
+            <input id="share-link-input" class="link-input" type="text" readonly aria-label="Shareable letter link" />
+            <button id="copy-link-btn" class="copy-btn" type="button">Copy link</button>
+          </div>
+
+          <div class="share-actions">
+            <button id="native-share-btn" class="action-btn action-primary" type="button">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
+              Share letter
+            </button>
+            <button id="preview-recipient-btn" class="action-btn" type="button">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+              Preview envelope
+            </button>
+            <button id="show-qr-btn" class="action-btn" type="button" aria-expanded="false" aria-controls="qr-drawer">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect><path d="M14 14h3v3h-3zM20 14v.01M14 20h3M20 20v.01M17 17h3"></path></svg>
+              QR code
+            </button>
+          </div>
+
+          <div id="qr-drawer" class="qr-drawer" hidden>
+            <canvas id="qr-canvas" width="220" height="220" aria-label="QR code to open the letter"></canvas>
+            <p class="qr-hint">Scan with any phone camera to open the sealed letter.</p>
+          </div>
+
+          <button id="write-another-btn" class="text-link-btn" type="button">← Write another letter</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: RECIPIENT COUNTDOWN & REVEAL ==================== -->
+    <section id="view-recipient" class="view view-recipient" aria-label="Sealed New Year letter" hidden>
+      <div class="sealed-layout" id="recipient-layout">
+        <!-- Left: Interactive Wax-Sealed Envelope -->
+        <div class="envelope-stage">
+          <div class="envelope-tilt" data-tilt>
+            <div class="envelope is-sealed" id="recipient-envelope" role="button" tabindex="0" aria-label="Sealed envelope">
+              <div class="envelope-back"></div>
+              <div class="envelope-inside-letter" aria-hidden="true">
+                <div class="mini-lines"></div>
+              </div>
+              <div class="envelope-ribbon"></div>
+              <div class="envelope-botanicals" aria-hidden="true"></div>
+              <div class="envelope-flap-top"></div>
+              <div class="envelope-wax-seal" id="recipient-wax-seal" data-emblem-slot></div>
+              <svg class="hold-ring-svg" viewBox="0 0 120 120" aria-hidden="true">
+                <circle class="hold-ring-track" cx="60" cy="60" r="52" />
+                <circle class="hold-ring-progress" id="hold-ring-progress" cx="60" cy="60" r="52" />
+              </svg>
+            </div>
+          </div>
+          <p id="seal-whisper" class="seal-whisper" aria-live="polite">press &amp; hold the wax seal to open</p>
+        </div>
+
+        <!-- Right: Warm Greeting & Open Action -->
+        <div class="countdown-panel" id="countdown-panel">
+          <p class="eyebrow">a letter for</p>
+          <h1 id="recipient-name" class="recipient-script">Claire</h1>
+
+          <p id="recipient-year-tag" class="recipient-year-tag">Happy New Year 2027</p>
+          <p id="recipient-sub" class="countdown-sub">hold the wax seal whenever you’re ready</p>
+
+          <button id="break-seal-btn" class="seal-cta seal-cta-open" type="button">
+            <span class="seal-cta-shine" aria-hidden="true"></span>
+            <span class="seal-cta-text">Hold to break the seal</span>
+          </button>
+
+          <div class="recipient-footer-links">
+            <button id="recipient-write-own-btn" class="text-link-btn" type="button">write your own letter</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Opened Letter Overlay -->
+      <div id="opened-letter-wrap" class="opened-letter-wrap" hidden>
+        <div class="paper-shell paper-shell-opened">
+          <div class="paper-deckle-bg" aria-hidden="true"></div>
+          <article class="letter-paper letter-paper-opened" aria-label="Opened New Year letter">
+            <div class="opened-top-row">
+              <p class="opened-date" id="opened-date">Happy New Year · 2027</p>
+              <span id="opened-mood-badge" class="opened-mood-badge" hidden></span>
+            </div>
+            <h2 class="opened-greeting">Dear <span id="opened-to">Claire</span>,</h2>
+            <div id="opened-message" class="opened-message"></div>
+
+            <!-- Tucked Polaroid Memory Card -->
+            <figure id="opened-polaroid" class="opened-polaroid" hidden>
+              <img id="opened-polaroid-img" alt="Attached New Year memory" />
+              <figcaption id="opened-polaroid-caption"></figcaption>
+            </figure>
+
+            <p id="opened-from" class="opened-signature" hidden>— <span id="opened-from-name"></span></p>
+
+            <!-- Gold Foil Scratch-Off Secret P.S. -->
+            <div id="scratch-ps-wrap" class="scratch-ps-wrap" hidden>
+              <span class="scratch-ps-label">Secret P.S. — scratch the gold foil to reveal</span>
+              <div class="scratch-card">
+                <div id="scratch-ps-text" class="scratch-ps-text"></div>
+                <canvas id="scratch-canvas" class="scratch-canvas" width="520" height="72" aria-label="Scratch off gold foil to reveal secret P.S. message"></canvas>
+              </div>
+              <button id="reveal-ps-btn" class="scratch-skip-btn" type="button">Tap to reveal instantly</button>
+            </div>
+
+            <div class="opened-actions">
+              <button id="save-keepsake-btn" class="action-btn action-primary" type="button">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                Save keepsake card
+              </button>
+              <button id="replay-fireworks-btn" class="action-btn" type="button">
+                Spark fireworks
+              </button>
+              <button id="reply-letter-btn" class="action-btn" type="button">
+                Write a letter back
+              </button>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Subtle Toast Notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- Minimal QR Encoder (self-contained, zero external deps) -->
+  <script src="qr.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
